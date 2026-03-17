@@ -1,0 +1,18 @@
+# Environnement virtuel
+venv/
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Données et modèles (Trop lourds pour GitHub)
+data/processed/
+models/camembert_phishing/
+models/distilbert_phishing/
+results_*/
+logs_*/
+
+# IDE
+.vscode/
+.idea/
