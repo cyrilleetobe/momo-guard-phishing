@@ -17,4 +17,4 @@ Ce projet est une solution complète d'Intelligence Artificielle pour détecter 
 1. Générer les données : `python src/dataset_gen.py`
 2. Entraîner les modèles : `python src/train_classic.py` et `python src/train_transfo.py`
 3. Lancer l'API : `uvicorn src.api.main:app --reload`
-4. Tester via Swagger : http://127.0.0.1:8000/docs
+4. Tester via Swagger : http://127.0.0.1:8000/docs# momo-guard-phishing
