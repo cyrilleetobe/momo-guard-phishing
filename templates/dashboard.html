@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard — MoMo Guard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --bg:#080c14;--surface:#0e1420;--surface2:#141b2a;--surface3:#192030;
+  --border:rgba(255,255,255,.07);--accent:#00d4aa;--accent2:#ff4d6d;
+  --accent3:#7b61ff;--text:#e8edf5;--muted:#7a8399;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;
+     min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{height:64px;background:var(--surface);border-bottom:1px solid var(--border);
+        display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+        position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;
+      font-weight:800;font-size:1.1rem}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent3));
+           border-radius:8px;display:grid;place-items:center;color:#080c14;font-size:.85rem}
+.topbar-right{display:flex;align-items:center;gap:20px}
+.user-chip{display:flex;align-items:center;gap:10px;background:var(--surface2);
+           border:1px solid var(--border);border-radius:50px;padding:6px 14px 6px 8px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));
+             display:grid;place-items:center;font-size:.75rem;font-weight:700;color:#080c14}
+.user-name{font-size:.88rem;font-weight:500}
+.btn-logout{background:transparent;border:1px solid var(--border);border-radius:8px;
+            color:var(--muted);padding:7px 14px;font-size:.85rem;cursor:pointer;
+            text-decoration:none;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-logout:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ── LAYOUT ── */
+.page{flex:1;padding:32px 28px;max-width:1200px;margin:0 auto;width:100%}
+
+/* ── STATS CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;
+           display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;
+                  border-radius:50%;opacity:.06}
+.stat-card.total::after{background:var(--accent)}
+.stat-card.phishing::after{background:var(--accent2)}
+.stat-card.ham::after{background:var(--accent3)}
+.stat-card.safe::after{background:#ff9100}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1rem}
+.stat-icon.g{background:rgba(0,212,170,.12);color:var(--accent)}
+.stat-icon.r{background:rgba(255,77,109,.12);color:var(--accent2)}
+.stat-icon.p{background:rgba(123,97,255,.12);color:var(--accent3)}
+.stat-icon.o{background:rgba(255,145,0,.12);color:#ff9100}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1}
+.stat-label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── MAIN GRID ── */
+.main-grid{display:grid;grid-template-columns:1fr 380px;gap:24px}
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}}
+
+/* ── ANALYZE PANEL ── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px}
+.panel-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;
+             margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.panel-title i{color:var(--accent)}
+
+.canal-tabs{display:flex;gap:8px;margin-bottom:20px}
+.canal-tab{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;
+           padding:9px;text-align:center;cursor:pointer;font-size:.85rem;font-weight:500;
+           transition:all .2s;color:var(--muted)}
+.canal-tab.active{background:rgba(0,212,170,.12);border-color:rgba(0,212,170,.3);color:var(--accent)}
+.canal-tab:hover:not(.active){border-color:rgba(255,255,255,.15);color:var(--text)}
+
+textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+         color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;
+         padding:16px;resize:vertical;min-height:140px;outline:none;line-height:1.6;
+         transition:border-color .2s}
+textarea:focus{border-color:rgba(0,212,170,.35);box-shadow:0 0 0 3px rgba(0,212,170,.07)}
+textarea::placeholder{color:var(--muted)}
+
+.char-count{text-align:right;font-size:.75rem;color:var(--muted);margin-top:6px}
+
+.analyze-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:12px}
+.lang-sel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+          color:var(--text);font-family:'DM Sans',sans-serif;padding:8px 12px;font-size:.85rem;outline:none}
+.btn-analyze{background:linear-gradient(135deg,var(--accent),#00b891);color:#080c14;
+             border:none;border-radius:10px;padding:11px 28px;font-family:'Syne',sans-serif;
+             font-weight:700;font-size:.9rem;cursor:pointer;transition:all .3s;
+             display:flex;align-items:center;gap:8px}
+.btn-analyze:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,212,170,.3)}
+.btn-analyze:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── RESULT ── */
+.result-box{margin-top:24px;border-radius:14px;padding:22px;border:1px solid;display:none}
+.result-box.phishing{background:rgba(255,77,109,.06);border-color:rgba(255,77,109,.25)}
+.result-box.ham{background:rgba(0,212,170,.06);border-color:rgba(0,212,170,.25)}
+.result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.result-verdict{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem}
+.verdict-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:1rem}
+.verdict-icon.ph{background:rgba(255,77,109,.2);color:var(--accent2)}
+.verdict-icon.hm{background:rgba(0,212,170,.15);color:var(--accent)}
+.result-score{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+.result-score.high{color:var(--accent2)}
+.result-score.low{color:var(--accent)}
+
+.result-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.meta-item{background:rgba(255,255,255,.03);border-radius:8px;padding:10px 14px}
+.meta-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.meta-value{font-size:.9rem;font-weight:500}
+
+.keywords{margin-top:14px}
+.kw-label{font-size:.78rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em}
+.kw-tags{display:flex;flex-wrap:wrap;gap:6px}
+.kw-tag{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);
+        color:var(--accent2);padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:600}
+.kw-tag.safe{background:rgba(0,212,170,.08);border-color:rgba(0,212,170,.2);color:var(--accent)}
+
+/* ── HISTORY PANEL ── */
+.history-list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto}
+.history-list::-webkit-scrollbar{width:4px}
+.history-list::-webkit-scrollbar-track{background:transparent}
+.history-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.hist-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+           padding:12px 14px;cursor:pointer;transition:border-color .2s}
+.hist-item:hover{border-color:rgba(255,255,255,.15)}
+.hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.hist-badge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:12px}
+.hist-badge.ph{background:rgba(255,77,109,.15);color:var(--accent2)}
+.hist-badge.hm{background:rgba(0,212,170,.12);color:var(--accent)}
+.hist-score{font-size:.82rem;color:var(--muted)}
+.hist-text{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;
+           text-overflow:ellipsis;max-width:260px}
+.hist-date{font-size:.72rem;color:var(--muted);opacity:.7;margin-top:4px}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state i{font-size:2rem;margin-bottom:12px;display:block;opacity:.4}
+.empty-state p{font-size:.88rem}
+
+/* ── LOADING ── */
+.spinner{display:none;width:18px;height:18px;border:2px solid rgba(8,12,20,.3);
+         border-top-color:#080c14;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .page{padding:20px 16px}
+  .topbar{padding:0 16px}
+  .topbar-right .btn-logout span{display:none}
+  .result-meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    MoMo Guard
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip">
+      <div class="user-avatar">{{ username[0].upper() }}</div>
+      <span class="user-name">{{ username }}</span>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn-logout">
+      <i class="fa-solid fa-right-from-bracket"></i><span>Déconnexion</span>
+    </a>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card total">
+      <div class="stat-icon g"><i class="fa-solid fa-chart-bar"></i></div>
+      <div class="stat-num">{{ stats['total'] or 0 }}</div>
+      <div class="stat-label">Analyses totales</div>
+    </div>
+    <div class="stat-card phishing">
+      <div class="stat-icon r"><i class="fa-solid fa-skull-crossbones"></i></div>
+      <div class="stat-num">{{ stats['phishing'] or 0 }}</div>
+      <div class="stat-label">Phishing détecté</div>
+    </div>
+    <div class="stat-card ham">
+      <div class="stat-icon p"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="stat-num">{{ stats['ham'] or 0 }}</div>
+      <div class="stat-label">Messages légitimes</div>
+    </div>
+    <div class="stat-card safe">
+      <div class="stat-icon o"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="stat-num">
+        {% if stats['total'] and stats['total'] > 0 %}
+          {{ ((stats['phishing'] or 0) / stats['total'] * 100)|round(0)|int }}%
+        {% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Taux de menaces</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ANALYSE -->
+    <div class="panel">
+      <div class="panel-title">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Analyser un message
+      </div>
+
+      <div class="canal-tabs">
+        <div class="canal-tab active" data-canal="sms" onclick="setCanal('sms',this)">
+          <i class="fa-solid fa-mobile-screen-button" style="margin-right:6px"></i>SMS
+        </div>
+        <div class="canal-tab" data-canal="email" onclick="setCanal('email',this)">
+          <i class="fa-solid fa-envelope" style="margin-right:6px"></i>Email
+        </div>
+      </div>
+
+      <textarea id="msgInput" placeholder="Collez ici le SMS ou l'email suspect reçu…
+Ex: URGENT: Votre compte MoMo sera bloqué dans 24h. Cliquez ici: http://bit.ly/momo-fix"
+        maxlength="2000" oninput="updateCount()"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 2000</div>
+
+      <div class="analyze-footer">
+        <select class="lang-sel" id="langSel">
+          <option value="auto">🌐 Langue automatique</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="en">🇬🇧 Anglais</option>
+          <option value="pidgin">🇨🇲 Pidgin Camerounais</option>
+        </select>
+        <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+          <div class="spinner" id="spinner"></div>
+          <i class="fa-solid fa-brain" id="btnIcon"></i>
+          <span id="btnText">Analyser avec l'IA</span>
+        </button>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-box" id="resultBox">
+        <div class="result-header">
+          <div class="result-verdict" id="resultVerdict"></div>
+          <div class="result-score" id="resultScore"></div>
+        </div>
+        <div class="result-meta">
+          <div class="meta-item">
+            <div class="meta-label">Canal</div>
+            <div class="meta-value" id="resMeta1">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">État de l'URL</div>
+            <div class="meta-value" id="resMeta2">—</div>
+          </div>
+        </div>
+        <div class="keywords" id="kwSection">
+          <div class="kw-label">Mots déclencheurs</div>
+          <div class="kw-tags" id="kwTags"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div class="panel">
+      <div class="panel-title">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        Historique récent
+      </div>
+      <div class="history-list" id="histList">
+        {% if recent %}
+          {% for item in recent %}
+          <div class="hist-item">
+            <div class="hist-top">
+              <span class="hist-badge {{ 'ph' if 'Phishing' in item['decision'] else 'hm' }}">
+                {{ '⚠ Phishing' if 'Phishing' in item['decision'] else '✓ Légitime' }}
+              </span>
+              <span class="hist-score">{{ item['score'] }}%</span>
+            </div>
+            <div class="hist-text">{{ item['texte'][:70] }}{% if item['texte']|length > 70 %}…{% endif %}</div>
+            <div class="hist-date">{{ item['created_at'][:16].replace('T',' ') }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <i class="fa-solid fa-inbox"></i>
+            <p>Aucune analyse pour le moment.<br/>Analysez votre premier message !</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+</div><!-- /page -->
+
+<script>
+let currentCanal = 'sms';
+
+function setCanal(val, el){
+  currentCanal = val;
+  document.querySelectorAll('.canal-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateCount(){
+  const txt = document.getElementById('msgInput').value;
+  document.getElementById('charCount').textContent = txt.length;
+}
+
+async function analyze(){
+  const texte = document.getElementById('msgInput').value.trim();
+  if(!texte){ alert('Veuillez entrer un message à analyser.'); return; }
+
+  // UI loading
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btnIcon').style.display = 'none';
+  document.getElementById('btnText').textContent = 'Analyse en cours…';
+  document.getElementById('resultBox').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({texte, canal: currentCanal})
+    });
+    const data = await res.json();
+
+    if(data.error){ alert(data.error); return; }
+
+    const isPhish = data.decision.includes('Phishing');
+    const box = document.getElementById('resultBox');
+    box.className = 'result-box ' + (isPhish ? 'phishing' : 'ham');
+    box.style.display = 'block';
+
+    document.getElementById('resultVerdict').innerHTML = `
+      <div class="verdict-icon ${isPhish ? 'ph' : 'hm'}">
+        <i class="fa-solid ${isPhish ? 'fa-skull-crossbones' : 'fa-circle-check'}"></i>
+      </div>
+      ${data.decision}
+    `;
+    document.getElementById('resultScore').className = 'result-score ' + (isPhish ? 'high' : 'low');
+    document.getElementById('resultScore').textContent = data.score + '%';
+    document.getElementById('resMeta1').textContent = currentCanal.toUpperCase();
+    document.getElementById('resMeta2').textContent = data.url_status || 'Normal';
+
+    const tagsEl = document.getElementById('kwTags');
+    tagsEl.innerHTML = '';
+    if(data.mots_cles && data.mots_cles.length){
+      data.mots_cles.forEach(w=>{
+        const tag = document.createElement('span');
+        tag.className = 'kw-tag ' + (isPhish ? '' : 'safe');
+        tag.textContent = w;
+        tagsEl.appendChild(tag);
+      });
+      document.getElementById('kwSection').style.display = 'block';
+    } else {
+      document.getElementById('kwSection').style.display = 'none';
+    }
+
+    // Ajouter à l'historique
+    prependHistory({
+      decision: data.decision,
+      score: data.score,
+      texte,
+      created_at: new Date().toISOString()
+    });
+
+  } catch(e){
+    alert('Erreur réseau. Vérifiez votre connexion.');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btnIcon').style.display = 'inline';
+    document.getElementById('btnText').textContent = 'Analyser avec l\'IA';
+  }
+}
+
+function prependHistory(item){
+  const list = document.getElementById('histList');
+  const empty = list.querySelector('.empty-state');
+  if(empty) empty.remove();
+
+  const isPhish = item.decision.includes('Phishing');
+  const div = document.createElement('div');
+  div.className = 'hist-item';
+  div.innerHTML = `
+    <div class="hist-top">
+      <span class="hist-badge ${isPhish ? 'ph' : 'hm'}">${isPhish ? '⚠ Phishing' : '✓ Légitime'}</span>
+      <span class="hist-score">${item.score}%</span>
+    </div>
+    <div class="hist-text">${item.texte.substring(0,70)}${item.texte.length>70?'…':''}</div>
+    <div class="hist-date">${item.created_at.substring(0,16).replace('T',' ')}</div>
+  `;
+  list.prepend(div);
+}
+
+// Allow Ctrl+Enter to analyze
+document.getElementById('msgInput').addEventListener('keydown', function(e){
+  if(e.ctrlKey && e.key === 'Enter') analyze();
+});
+</script>
+</body>
+</html>

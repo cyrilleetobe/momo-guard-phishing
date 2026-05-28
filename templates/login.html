@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Connexion — MoMo Guard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --bg:#080c14;--surface:#0e1420;--surface2:#141b2a;--border:rgba(255,255,255,.07);
+  --accent:#00d4aa;--accent2:#ff4d6d;--accent3:#7b61ff;--text:#e8edf5;--muted:#7a8399;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;
+     min-height:100vh;display:flex;flex-direction:column}
+.bg-art{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 60% at 15% 50%,rgba(0,212,170,.07) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 50% at 85% 30%,rgba(123,97,255,.07) 0%,transparent 70%)}
+.grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:60px 60px}
+
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:0 5vw;height:64px;border-bottom:1px solid var(--border);backdrop-filter:blur(12px);
+    background:rgba(8,12,20,.9)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;
+      font-size:1.15rem;text-decoration:none;color:var(--text)}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent3));
+           border-radius:9px;display:grid;place-items:center;color:#080c14;font-size:.9rem}
+nav a.back{color:var(--muted);font-size:.88rem;text-decoration:none;display:flex;
+           align-items:center;gap:6px;transition:color .2s}
+nav a.back:hover{color:var(--accent)}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;
+     padding:40px 20px;position:relative;z-index:1}
+
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;
+           padding:44px;width:100%;max-width:440px;
+           box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.auth-header{text-align:center;margin-bottom:36px}
+.auth-icon{width:60px;height:60px;background:linear-gradient(135deg,rgba(0,212,170,.15),rgba(123,97,255,.1));
+           border:1px solid rgba(0,212,170,.2);border-radius:16px;display:grid;place-items:center;
+           font-size:1.5rem;color:var(--accent);margin:0 auto 20px}
+.auth-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:6px}
+.auth-sub{color:var(--muted);font-size:.9rem}
+
+.alert{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);
+       border-radius:10px;padding:12px 16px;margin-bottom:24px;color:var(--accent2);
+       font-size:.88rem;display:flex;align-items:center;gap:10px}
+.alert-success{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.25);color:var(--accent)}
+
+.form-group{margin-bottom:20px}
+label{display:block;font-size:.85rem;font-weight:500;color:var(--text);margin-bottom:8px}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);
+              color:var(--muted);font-size:.9rem;pointer-events:none}
+input[type=text],input[type=email],input[type=password]{
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px 12px 40px;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.95rem;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:rgba(0,212,170,.4);box-shadow:0 0 0 3px rgba(0,212,170,.08)}
+input::placeholder{color:var(--muted)}
+.toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+           background:none;border:none;color:var(--muted);cursor:pointer;
+           font-size:.9rem;padding:4px;transition:color .2s}
+.toggle-pw:hover{color:var(--accent)}
+
+.btn-submit{width:100%;background:linear-gradient(135deg,var(--accent),#00b891);
+            color:#080c14;border:none;border-radius:12px;padding:14px;
+            font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;
+            cursor:pointer;transition:all .3s;margin-top:8px}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.3)}
+.btn-submit:active{transform:translateY(0)}
+
+.divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--muted);font-size:.82rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.auth-footer{text-align:center;color:var(--muted);font-size:.88rem}
+.auth-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+.auth-footer a:hover{text-decoration:underline}
+
+.security-note{display:flex;align-items:center;gap:8px;background:rgba(0,212,170,.05);
+               border:1px solid rgba(0,212,170,.12);border-radius:8px;padding:10px 14px;
+               margin-top:20px;font-size:.78rem;color:var(--muted)}
+.security-note i{color:var(--accent);font-size:.85rem;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="bg-art"></div>
+<div class="grid"></div>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    MoMo Guard
+  </a>
+  <a href="{{ url_for('index') }}" class="back">
+    <i class="fa-solid fa-arrow-left"></i> Retour à l'accueil
+  </a>
+</nav>
+
+<main>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+      <h1 class="auth-title">Connexion</h1>
+      <p class="auth-sub">Accédez à votre espace de protection</p>
+    </div>
+
+    {% if registered %}
+    <div class="alert alert-success">
+      <i class="fa-solid fa-circle-check"></i>
+      Compte créé avec succès ! Connectez-vous maintenant.
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}" autocomplete="on">
+      <div class="form-group">
+        <label for="identifier">Email ou nom d'utilisateur</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" id="identifier" name="identifier"
+                 placeholder="votre@email.com ou username"
+                 required autocomplete="username"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="password" name="password"
+                 placeholder="••••••••" required autocomplete="current-password"/>
+          <button type="button" class="toggle-pw" onclick="togglePw('password',this)">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-shield-halved" style="margin-right:8px"></i>Se connecter
+      </button>
+    </form>
+
+    <div class="divider">ou</div>
+    <div class="auth-footer">
+      Pas encore de compte ?
+      <a href="{{ url_for('register') }}">Créer un compte gratuit</a>
+    </div>
+    <div class="security-note">
+      <i class="fa-solid fa-lock"></i>
+      Connexion sécurisée — Chiffrement bcrypt + Token JWT · Anti-brute force actif
+    </div>
+  </div>
+</main>
+
+<script>
+function togglePw(id, btn){
+  const inp = document.getElementById(id);
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  btn.innerHTML = isText ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
+}
+</script>
+</body>
+</html>
